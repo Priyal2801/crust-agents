@@ -1,0 +1,181 @@
+import { useState, useEffect, useRef } from "react";
+import { SearchInterface } from "@/components/SearchInterface";
+import { StatusDisplay } from "@/components/StatusDisplay";
+import { ProfileList } from "@/components/ProfileList";
+import { useToast } from "@/hooks/use-toast";
+
+interface Profile {
+  name: string;
+  linkedinurl: string;
+  jobtitle: string;
+}
+
+interface SearchResponse {
+  status: string;
+  profiles?: Profile[];
+  key?: string;
+}
+
+const Index = () => {
+  const [status, setStatus] = useState<string | null>(null);
+  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchKey, setSearchKey] = useState<string | null>(null);
+  const pollingRef = useRef<NodeJS.Timeout | null>(null);
+  const { toast } = useToast();
+
+  // Mock API functions - replace with actual API calls
+  const searchLeads = async (prompt: string, role: string): Promise<SearchResponse> => {
+    // Simulate API call to /api/search
+    console.log("Searching with prompt:", prompt, "role:", role);
+    
+    // Mock response - replace with actual fetch
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        resolve({
+          status: "SEARCHING_CRITERIA",
+          key: `search_${Date.now()}`
+        });
+      }, 1000);
+    });
+  };
+
+  const pollSearchStatus = async (key: string): Promise<SearchResponse> => {
+    // Simulate polling API call
+    console.log("Polling status for key:", key);
+    
+    // Mock response cycle - replace with actual fetch
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        const random = Math.random();
+        if (random < 0.3) {
+          resolve({ status: "SEARCHING_CRITERIA" });
+        } else if (random < 0.7) {
+          resolve({ status: "FINDING_LEADS" });
+        } else {
+          resolve({
+            status: "FOUND_LEADS",
+            profiles: [
+              {
+                name: "Sarah Johnson",
+                linkedinurl: "https://linkedin.com/in/sarah-johnson",
+                jobtitle: "VP of Sales at TechCorp"
+              },
+              {
+                name: "Michael Chen",
+                linkedinurl: "https://linkedin.com/in/michael-chen",
+                jobtitle: "Senior Sales Manager at InnovateTech"
+              },
+              {
+                name: "Emily Rodriguez",
+                linkedinurl: "https://linkedin.com/in/emily-rodriguez",
+                jobtitle: "Sales Director at Growth Solutions"
+              },
+              {
+                name: "David Kim",
+                linkedinurl: "https://linkedin.com/in/david-kim",
+                jobtitle: "Regional Sales Lead at ScaleUp Inc"
+              },
+              {
+                name: "Lisa Thompson",
+                linkedinurl: "https://linkedin.com/in/lisa-thompson",
+                jobtitle: "Head of Business Development at StartupHub"
+              }
+            ]
+          });
+        }
+      }, 1000);
+    });
+  };
+
+  const startPolling = (key: string) => {
+    if (pollingRef.current) {
+      clearInterval(pollingRef.current);
+    }
+
+    pollingRef.current = setInterval(async () => {
+      try {
+        const response = await pollSearchStatus(key);
+        setStatus(response.status);
+
+        if (response.status === "FOUND_LEADS" && response.profiles) {
+          setProfiles(response.profiles);
+          setIsSearching(false);
+          if (pollingRef.current) {
+            clearInterval(pollingRef.current);
+          }
+          toast({
+            title: "Search Complete!",
+            description: `Found ${response.profiles.length} qualified leads.`,
+          });
+        }
+      } catch (error) {
+        console.error("Polling error:", error);
+        toast({
+          title: "Error",
+          description: "Failed to fetch search status. Please try again.",
+          variant: "destructive",
+        });
+        setIsSearching(false);
+        if (pollingRef.current) {
+          clearInterval(pollingRef.current);
+        }
+      }
+    }, 5000);
+  };
+
+  const handleSearch = async (prompt: string, role: string) => {
+    setIsSearching(true);
+    setStatus(null);
+    setProfiles([]);
+
+    try {
+      const response = await searchLeads(prompt, role);
+      setStatus(response.status);
+      
+      if (response.key) {
+        setSearchKey(response.key);
+        startPolling(response.key);
+      }
+    } catch (error) {
+      console.error("Search error:", error);
+      toast({
+        title: "Search Failed",
+        description: "Failed to start search. Please try again.",
+        variant: "destructive",
+      });
+      setIsSearching(false);
+    }
+  };
+
+  // Cleanup polling on unmount
+  useEffect(() => {
+    return () => {
+      if (pollingRef.current) {
+        clearInterval(pollingRef.current);
+      }
+    };
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-background">
+      <div className="container mx-auto px-4 py-8 space-y-8">
+        <SearchInterface onSearch={handleSearch} isSearching={isSearching} />
+        
+        {status && (
+          <div className="flex justify-center">
+            <div className="w-full max-w-2xl">
+              <StatusDisplay status={status} />
+            </div>
+          </div>
+        )}
+        
+        {profiles.length > 0 && (
+          <ProfileList profiles={profiles} />
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Index;

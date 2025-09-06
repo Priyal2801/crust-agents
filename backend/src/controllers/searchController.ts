@@ -17,8 +17,8 @@ export class SearchController {
       }
 
       // For now, we'll use a default userId if not provided
-      // TODO: In production, get this from authenticated user session
-      const effectiveUserId = userId || "c8eca700-2100-4322-b21d-b588c4712efc";
+      // TODO: Get this from authenticated user session
+      const effectiveUserId = userId || "42708b74-032a-4f0e-a902-d74c739735be";
 
       const db = getDatabase();
 

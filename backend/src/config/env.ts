@@ -20,6 +20,11 @@ export const config = {
 
   // Letta API configuration
   LETTA_API_KEY: process.env.LETTA_API_KEY || "",
+
+  // Inngest configuration
+  INNGEST_EVENT_KEY: process.env.INNGEST_EVENT_KEY || "",
+  INNGEST_SIGNING_KEY: process.env.INNGEST_SIGNING_KEY || "",
+  INNGEST_BASE_URL: process.env.INNGEST_BASE_URL || "http://localhost:8288",
 };
 
 // Validate required environment variables

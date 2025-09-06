@@ -2,6 +2,8 @@
 
 A modern full-stack application boilerplate with React frontend and Node.js backend, featuring TypeScript throughout.
 
+Design=https://excalidraw.com/#json=a03PKE-WwWYe5t86jeN_A,AZVTO9CSSql0gzLhKMJMeA
+
 ## 🏗️ Architecture
 
 ```
